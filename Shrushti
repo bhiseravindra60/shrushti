@@ -1,0 +1,562 @@
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  TextInput,
+  ScrollView,
+  SafeAreaView,
+  StatusBar,
+  Alert,
+} from 'react-native';
+
+// Theme Configuration
+const theme = {
+  colors: {
+    primary: '#4CAF50',
+    secondary: '#FFFFFF',
+    accent: '#FFF9C4',
+    background: '#F5F5F5',
+    text: '#212121',
+    textSecondary: '#757575',
+  },
+  spacing: { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
+  borderRadius: { sm: 4, md: 8, lg: 16 },
+};
+
+// Main App Component
+export default function App() {
+  const [currentScreen, setCurrentScreen] = useState('welcome');
+  const [activeTab, setActiveTab] = useState('home');
+
+  // Welcome Screen (3 seconds)
+  useEffect(() => {
+    if (currentScreen === 'welcome') {
+      const timer = setTimeout(() => setCurrentScreen('main'), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [currentScreen]);
+
+  if (currentScreen === 'welcome') {
+    return <WelcomeScreen />;
+  }
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor={theme.colors.primary} />
+      
+      {/* Main Content */}
+      <View style={styles.content}>
+        {activeTab === 'home' && <HomeScreen />}
+        {activeTab === 'accounting' && <AccountingScreen />}
+        {activeTab === 'schemes' && <SchemesScreen />}
+        {activeTab === 'ai' && <AIAssistantScreen />}
+      </View>
+
+      {/* Bottom Navigation */}
+      <View style={styles.bottomNav}>
+        <TabButton
+          icon="🏠"
+          label="होम"
+          active={activeTab === 'home'}
+          onPress={() => setActiveTab('home')}
+        />
+        <TabButton
+          icon="📊"
+          label="हिशोब"
+          active={activeTab === 'accounting'}
+          onPress={() => setActiveTab('accounting')}
+        />
+        <TabButton
+          icon="📋"
+          label="योजना"
+          active={activeTab === 'schemes'}
+          onPress={() => setActiveTab('schemes')}
+        />
+        <TabButton
+          icon="🤖"
+          label="श्रुष्टी AI"
+          active={activeTab === 'ai'}
+          onPress={() => setActiveTab('ai')}
+        />
+      </View>
+    </SafeAreaView>
+  );
+}
+
+// Welcome Screen Component
+function WelcomeScreen() {
+  return (
+    <View style={[styles.fullScreen, { backgroundColor: theme.colors.primary }]}>
+      <View style={styles.avatarContainer}>
+        <View style={styles.avatar} />
+      </View>
+      <Text style={styles.welcomeTitle}>नमस्कार</Text>
+      <Text style={styles.welcomeSubtitle}>Welcome to Shrushti AI</Text>
+      <Text style={styles.welcomeText}>
+        I am your farming assistant. I will help you with crops, market prices, weather, and farm management.
+      </Text>
+    </View>
+  );
+}
+
+// Home Screen Component
+function HomeScreen() {
+  const marketPrices = [
+    { crop: 'Onion', market: 'Manchar APMC', price: 1800 },
+    { crop: 'Tomato', market: 'Manchar APMC', price: 1000 },
+    { crop: 'Potato', market: 'Manchar APMC', price: 1200 },
+  ];
+
+  return (
+    <ScrollView style={styles.screenContainer}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>बाजार भाव</Text>
+        <Text style={styles.headerSubtitle}>Market Prices</Text>
+      </View>
+
+      {marketPrices.map((item, index) => (
+        <View key={index} style={styles.card}>
+          <View style={styles.cardHeader}>
+            <Text style={styles.cardTitle}>{item.crop}</Text>
+            <Text style={styles.cardSubtitle}>{item.market}</Text>
+          </View>
+          <Text style={styles.priceText}>₹{item.price}/quintal</Text>
+        </View>
+      ))}
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>शेती व्हिडिओ / Farming Videos</Text>
+        <Text style={styles.placeholderText}>Videos will be displayed here</Text>
+      </View>
+    </ScrollView>
+  );
+}
+
+// Accounting Screen Component
+function AccountingScreen() {
+  const [farmType, setFarmType] = useState('own');
+
+  const expenses = [
+    'जमीन तयारी / Land Preparation',
+    'पेरणी / Sowing',
+    'खते / Fertilizer',
+    'फवारणी / Spraying',
+    'कापणी / Harvesting',
+    'वाहतूक / Transport',
+  ];
+
+  return (
+    <ScrollView style={styles.screenContainer}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>शेती हिशोब</Text>
+        <Text style={styles.headerSubtitle}>Farm Accounting</Text>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>शेत प्रकार / Farm Type</Text>
+        <View style={styles.buttonGroup}>
+          <TouchableOpacity
+            style={[styles.typeButton, farmType === 'own' && styles.typeButtonActive]}
+            onPress={() => setFarmType('own')}
+          >
+            <Text style={[styles.typeButtonText, farmType === 'own' && styles.typeButtonTextActive]}>
+              स्वतःची जमीन
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.typeButton, farmType === 'shared' && styles.typeButtonActive]}
+            onPress={() => setFarmType('shared')}
+          >
+            <Text style={[styles.typeButtonText, farmType === 'shared' && styles.typeButtonTextActive]}>
+              बटाई जमीन
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>खर्च / Expenses</Text>
+        {expenses.map((expense, index) => (
+          <TouchableOpacity key={index} style={styles.expenseCard}>
+            <Text style={styles.expenseText}>{expense}</Text>
+            <Text style={styles.expenseAmount}>₹ 0</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <View style={styles.profitCard}>
+        <Text style={styles.profitLabel}>एकूण नफा / Total Profit</Text>
+        <Text style={styles.profitAmount}>₹ 0</Text>
+      </View>
+    </ScrollView>
+  );
+}
+
+// Schemes Screen Component
+function SchemesScreen() {
+  const schemes = [
+    { name: 'PM-KISAN', desc: 'प्रधानमंत्री किसान सम्मान निधि', benefit: '₹6000 per year' },
+    { name: 'Crop Insurance', desc: 'प्रधानमंत्री फसल बीमा योजना', benefit: 'Crop loss protection' },
+    { name: 'Soil Health Card', desc: 'मृदा आरोग्य कार्ड योजना', benefit: 'Free soil testing' },
+  ];
+
+  return (
+    <ScrollView style={styles.screenContainer}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>सरकारी योजना</Text>
+        <Text style={styles.headerSubtitle}>Government Schemes</Text>
+      </View>
+
+      {schemes.map((scheme, index) => (
+        <View key={index} style={styles.card}>
+          <Text style={styles.cardTitle}>{scheme.name}</Text>
+          <Text style={styles.cardSubtitle}>{scheme.desc}</Text>
+          <Text style={styles.benefitText}>{scheme.benefit}</Text>
+          <TouchableOpacity style={styles.detailButton}>
+            <Text style={styles.detailButtonText}>View Details</Text>
+          </TouchableOpacity>
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+
+// AI Assistant Screen Component
+function AIAssistantScreen() {
+  const [messages, setMessages] = useState([
+    {
+      id: '1',
+      text: 'नमस्कार! मी श्रुष्टी आहे. मी तुम्हाला शेतीसाठी मदत करेन.\n\nमी तुम्हाला यामध्ये मदत करू शकते:\n• पीक शिफारस\n• खत मार्गदर्शन\n• रोग ओळख\n• हवामान सल्ला\n• बाजार भाव',
+      sender: 'ai',
+    },
+  ]);
+  const [input, setInput] = useState('');
+  const scrollViewRef = useRef(null);
+
+  const sendMessage = () => {
+    if (!input.trim()) return;
+
+    const userMessage = { id: Date.now().toString(), text: input, sender: 'user' };
+    setMessages((prev) => [...prev, userMessage]);
+    setInput('');
+
+    // Simulate AI response
+    setTimeout(() => {
+      const aiResponse = {
+        id: (Date.now() + 1).toString(),
+        text: getAIResponse(input),
+        sender: 'ai',
+      };
+      setMessages((prev) => [...prev, aiResponse]);
+    }, 1000);
+  };
+
+  const getAIResponse = (message) => {
+    const msg = message.toLowerCase();
+    if (msg.includes('crop') || msg.includes('पीक')) {
+      return 'खरीप हंगामासाठी शिफारस:\n\n🌾 सोयाबीन - जून-जुलै पेरणी\n🌽 मका - जून-जुलै पेरणी\n\nसल्ला: DAP खत पेरणीच्या वेळी वापरा.';
+    }
+    if (msg.includes('fertilizer') || msg.includes('खत')) {
+      return 'खत मार्गदर्शन:\n\n1️⃣ पेरणीच्या वेळी: DAP - 50 kg/एकर\n2️⃣ 20-25 दिवसांनी: युरिया - 25 kg/एकर';
+    }
+    return 'मी तुम्हाला खालील गोष्टींमध्ये मदत करू शकते:\n• पीक शिफारस\n• खत मार्गदर्शन\n• रोग ओळख\n• हवामान सल्ला';
+  };
+
+  return (
+    <View style={styles.aiContainer}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>श्रुष्टी AI</Text>
+        <Text style={styles.headerSubtitle}>Your Farming Assistant</Text>
+      </View>
+
+      <ScrollView ref={scrollViewRef} style={styles.chatContainer}>
+        {messages.map((msg) => (
+          <View
+            key={msg.id}
+            style={[styles.messageBubble, msg.sender === 'user' ? styles.userBubble : styles.aiBubble]}
+          >
+            <Text style={[styles.messageText, msg.sender === 'user' && { color: '#fff' }]}>
+              {msg.text}
+            </Text>
+          </View>
+        ))}
+      </ScrollView>
+
+      <View style={styles.inputContainer}>
+        <TextInput
+          style={styles.chatInput}
+          value={input}
+          onChangeText={setInput}
+          placeholder="तुमचा प्रश्न विचारा..."
+          placeholderTextColor="#999"
+          multiline
+        />
+        <TouchableOpacity style={styles.sendButton} onPress={sendMessage}>
+          <Text style={styles.sendButtonText}>📤</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
+// Tab Button Component
+function TabButton({ icon, label, active, onPress }) {
+  return (
+    <TouchableOpacity style={styles.tabButton} onPress={onPress}>
+      <Text style={styles.tabIcon}>{icon}</Text>
+      <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
+// Styles
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
+  content: {
+    flex: 1,
+  },
+  fullScreen: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: theme.spacing.lg,
+  },
+  avatarContainer: {
+    marginBottom: theme.spacing.xl,
+  },
+  avatar: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: theme.colors.secondary,
+  },
+  welcomeTitle: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: theme.colors.secondary,
+    marginBottom: theme.spacing.sm,
+  },
+  welcomeSubtitle: {
+    fontSize: 24,
+    fontWeight: '600',
+    color: theme.colors.secondary,
+    marginBottom: theme.spacing.md,
+  },
+  welcomeText: {
+    fontSize: 16,
+    color: theme.colors.secondary,
+    textAlign: 'center',
+    lineHeight: 24,
+  },
+  screenContainer: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
+  header: {
+    padding: theme.spacing.md,
+    backgroundColor: theme.colors.primary,
+  },
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: theme.colors.secondary,
+  },
+  headerSubtitle: {
+    fontSize: 14,
+    color: theme.colors.secondary,
+  },
+  card: {
+    backgroundColor: theme.colors.secondary,
+    margin: theme.spacing.md,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
+    elevation: 2,
+  },
+  cardHeader: {
+    marginBottom: theme.spacing.sm,
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+  cardSubtitle: {
+    fontSize: 14,
+    color: theme.colors.textSecondary,
+  },
+  priceText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: theme.colors.primary,
+  },
+  placeholderText: {
+    fontSize: 14,
+    color: theme.colors.textSecondary,
+    textAlign: 'center',
+    padding: theme.spacing.lg,
+  },
+  section: {
+    padding: theme.spacing.md,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: theme.spacing.md,
+  },
+  buttonGroup: {
+    flexDirection: 'row',
+    gap: theme.spacing.sm,
+  },
+  typeButton: {
+    flex: 1,
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
+    borderWidth: 2,
+    borderColor: theme.colors.primary,
+    alignItems: 'center',
+  },
+  typeButtonActive: {
+    backgroundColor: theme.colors.primary,
+  },
+  typeButtonText: {
+    fontSize: 14,
+    color: theme.colors.primary,
+    fontWeight: '600',
+  },
+  typeButtonTextActive: {
+    color: theme.colors.secondary,
+  },
+  expenseCard: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: theme.spacing.md,
+    backgroundColor: theme.colors.secondary,
+    borderRadius: theme.borderRadius.md,
+    marginBottom: theme.spacing.sm,
+    elevation: 1,
+  },
+  expenseText: {
+    fontSize: 14,
+  },
+  expenseAmount: {
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  profitCard: {
+    margin: theme.spacing.md,
+    padding: theme.spacing.lg,
+    backgroundColor: theme.colors.primary,
+    borderRadius: theme.borderRadius.md,
+    alignItems: 'center',
+  },
+  profitLabel: {
+    fontSize: 16,
+    color: theme.colors.secondary,
+    marginBottom: theme.spacing.sm,
+  },
+  profitAmount: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: theme.colors.secondary,
+  },
+  benefitText: {
+    fontSize: 14,
+    marginBottom: theme.spacing.md,
+  },
+  detailButton: {
+    backgroundColor: theme.colors.primary,
+    padding: theme.spacing.sm,
+    borderRadius: theme.borderRadius.md,
+    alignItems: 'center',
+  },
+  detailButtonText: {
+    color: theme.colors.secondary,
+    fontWeight: 'bold',
+  },
+  aiContainer: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
+  chatContainer: {
+    flex: 1,
+    padding: theme.spacing.md,
+  },
+  messageBubble: {
+    maxWidth: '80%',
+    padding: theme.spacing.md,
+    borderRadius: theme.borderRadius.md,
+    marginBottom: theme.spacing.md,
+    elevation: 1,
+  },
+  userBubble: {
+    alignSelf: 'flex-end',
+    backgroundColor: theme.colors.primary,
+  },
+  aiBubble: {
+    alignSelf: 'flex-start',
+    backgroundColor: theme.colors.secondary,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  messageText: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    padding: theme.spacing.md,
+    backgroundColor: theme.colors.secondary,
+    borderTopWidth: 1,
+    borderTopColor: '#ddd',
+  },
+  chatInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: theme.borderRadius.md,
+    padding: theme.spacing.sm,
+    marginRight: theme.spacing.sm,
+    maxHeight: 100,
+  },
+  sendButton: {
+    backgroundColor: theme.colors.primary,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: theme.borderRadius.md,
+    minWidth: 50,
+  },
+  sendButtonText: {
+    fontSize: 20,
+  },
+  bottomNav: {
+    flexDirection: 'row',
+    backgroundColor: theme.colors.secondary,
+    borderTopWidth: 1,
+    borderTopColor: '#ddd',
+    paddingBottom: theme.spacing.sm,
+  },
+  tabButton: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: theme.spacing.sm,
+  },
+  tabIcon: {
+    fontSize: 24,
+    marginBottom: 4,
+  },
+  tabLabel: {
+    fontSize: 10,
+    color: theme.colors.textSecondary,
+    fontWeight: '600',
+  },
+  tabLabelActive: {
+    color: theme.colors.primary,
+  },
+});
